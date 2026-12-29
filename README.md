@@ -433,6 +433,7 @@ Report a security issue privately as described in [SECURITY.md](SECURITY.md).
 See [CONTRIBUTING.md](CONTRIBUTING.md). If you want to help, start with the
 [good first issues](https://github.com/gaurav09x/remote-control/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 The [FAQ](docs/FAQ.md) answers common setup questions.
+All participants follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 If this project helps you, a star helps others find it.
 
