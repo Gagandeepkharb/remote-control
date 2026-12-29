@@ -204,6 +204,12 @@ object PairingStore {
     }
 
     /** Old single-laptop API: save the active laptop. */
+    /** Remove every saved laptop and the legacy single-laptop blob. */
+    fun clearAll(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_BLOB).remove(KEY_LIST).apply()
+    }
+
     fun save(ctx: Context, saved: Saved) {
         upsert(ctx, saved)
     }
