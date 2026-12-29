@@ -143,7 +143,7 @@ class MainActivity : Activity() {
             .setPositiveButton("Forget all") { _, _ ->
                 laptops = laptops.clearAll()
                 PairingStore.clearAll(this@MainActivity)
-                currentKey = null
+                currentKey = ""
                 nameInput.setText("")
                 hostInput.setText("")
                 portInput.setText("47800")
