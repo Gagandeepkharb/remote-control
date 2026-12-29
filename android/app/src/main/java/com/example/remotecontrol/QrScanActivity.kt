@@ -51,9 +51,10 @@ class QrScanActivity : Activity(), SurfaceHolder.Callback {
         if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) == 0) {
             window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         }
-        previewView = SurfaceView(this)
+        previewView = SurfaceView(this).apply { contentDescription = "Camera preview for scanning the pairing QR code" }
         statusText = TextView(this).apply {
             text = "Point the phone at the QR code on the laptop screen."
+            contentDescription = "Point the phone camera at the QR code on the laptop screen"
             setTextColor(Color.WHITE)
             setBackgroundColor(0xB3000000.toInt())
             textSize = 15f
@@ -62,6 +63,7 @@ class QrScanActivity : Activity(), SurfaceHolder.Callback {
         }
         val cancel = Button(this).apply {
             text = "Cancel"
+            contentDescription = "Cancel QR code scanning"
             setOnClickListener { finish() }
         }
         val root = FrameLayout(this).apply {
