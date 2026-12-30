@@ -27,9 +27,8 @@ python3 -m venv .venv
 .venv/bin/pip install -r agent/requirements.txt
 ```
 
-This installs `av`, `cryptography`, `numpy`, `pillow` and `mss` (the
-Windows-only `dxcam` entry is skipped on Linux). FFmpeg's `libx264`
-encoder comes with the `av` package.
+This installs `av`, `cryptography`, `numpy`, `pillow` and `mss`.
+FFmpeg's `libx264` encoder comes with the `av` package.
 
 ## 3. Open the firewall port
 
@@ -57,8 +56,9 @@ address. In the phone app, tap **Find laptop on this Wi-Fi**, or enter
 that address, port, code and host ID by hand, then tap **Connect**. Add
 `--qr` to the host command to print a pairing QR code instead.
 
-Pairing data is stored owner-only in `~/.local/share/RemoteControl/` (or
-`$XDG_DATA_HOME/RemoteControl/`). Rotate the code with:
+Pairing data is stored owner-only in
+`~/.config/remotecontrol/pairing.json` (or
+`$XDG_CONFIG_HOME/remotecontrol/pairing.json` when `XDG_CONFIG_HOME` is set). Rotate the code with:
 
 ```sh
 ../.venv/bin/python -m remotecontrol pairing --rotate
