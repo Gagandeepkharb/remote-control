@@ -31,6 +31,7 @@ from dataclasses import dataclass, field
 from typing import Dict, Optional, Tuple
 
 from .crypto import relay_room_auth
+from .net import open_udp, resolve_host
 
 
 def encode_control(msg: dict) -> bytes:
@@ -61,14 +62,7 @@ class _Peer:
 
 class RelayServer:
     def __init__(self, bind: str = "0.0.0.0", port: int = 47801):
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        if sys.platform == "win32" and hasattr(socket, "SIO_UDP_CONNRESET"):
-            try:
-                self.sock.ioctl(socket.SIO_UDP_CONNRESET, False)
-            except OSError:
-                pass
-        self.sock.bind((bind, port))
+        self.sock = open_udp(bind, port)
         self.sock.settimeout(0.05)
         self.address = self.sock.getsockname()
         self.rooms: Dict[str, _Peer] = {}
@@ -178,16 +172,10 @@ class RelayClient:
         port: int = 0,
         relay_key: Optional[bytes] = None,
     ):
-        self.relay_addr = relay_addr
+        self.relay_addr = resolve_host(str(relay_addr[0]), int(relay_addr[1]))
         self.relay_key = relay_key
         self._auth: Optional[str] = None
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        if sys.platform == "win32" and hasattr(socket, "SIO_UDP_CONNRESET"):
-            try:
-                self.sock.ioctl(socket.SIO_UDP_CONNRESET, False)
-            except OSError:
-                pass
-        self.sock.bind((bind, port))
+        self.sock = open_udp(bind, port)
         self.sock.settimeout(0.05)
 
     def _auth_for(self, room: str) -> Optional[str]:

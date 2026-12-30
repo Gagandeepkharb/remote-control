@@ -35,6 +35,7 @@ from typing import Callable, Dict, Optional, Tuple
 from cryptography.exceptions import InvalidTag
 
 from .crypto import DIR_C2H, DIR_H2C, derive_master_key
+from .net import open_udp
 from .pairing import (
     acquire_instance_lock,
     default_pairing_path,
@@ -203,25 +204,9 @@ class WakeHelper:
         self.hosts_started = 0
 
     def _open_socket(self, port: int) -> socket.socket:
-        sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        if sys.platform == "win32":
-            # Block another local process from binding the same port.
-            sock.setsockopt(
-                socket.SOL_SOCKET, getattr(socket, "SO_EXCLUSIVEADDRUSE", -5), 1
-            )
-        else:
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        if sys.platform == "win32" and hasattr(socket, "SIO_UDP_CONNRESET"):
-            try:
-                sock.ioctl(socket.SIO_UDP_CONNRESET, False)
-            except OSError:
-                pass
-        try:
-            sock.bind((self._bind, port))
-            sock.settimeout(0.05)
-        except OSError:
-            sock.close()
-            raise
+        # Block another local process from binding the same port on Windows.
+        sock = open_udp(self._bind, port, exclusive=sys.platform == "win32")
+        sock.settimeout(0.05)
         return sock
 
     def _stat_mtime(self) -> Optional[float]:

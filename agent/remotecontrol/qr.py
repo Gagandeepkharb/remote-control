@@ -6,7 +6,7 @@ Payload format (one line, ASCII):
 
 - code: pairing code or token (6..64 characters, no ':')
 - host_id: 16 lowercase hex characters
-- host: laptop IPv4 address or host name (no ':' so the split is simple)
+- host: laptop IPv4 address, host name, or [IPv6 address] in brackets
 - port: host UDP port (1..65535)
 - helper_port: wake helper UDP port, 0 when the helper is off
 - mac: 12 lowercase hex characters, or empty
@@ -21,6 +21,7 @@ Reed-Solomon block layout follow the well-known Nayuki QR Code generator.
 """
 from __future__ import annotations
 
+import ipaddress
 import re
 import socket
 from typing import List
@@ -41,7 +42,7 @@ _QR_L_BLOCKS = {
 
 _HOST_ID_RE = re.compile(r"^[0-9a-f]{16}$")
 _MAC_RE = re.compile(r"^[0-9a-f]{12}$")
-_ADDRESS_RE = re.compile(r"^[A-Za-z0-9.-]{1,253}$")
+_ADDRESS_RE = re.compile(r"^(?:[A-Za-z0-9.-]{1,253}|\[[0-9A-Fa-f:.]{2,45}\])$")
 
 
 # ---------------------------------------------------------------------------
@@ -71,6 +72,24 @@ def lan_ipv4(fallback: str = "127.0.0.1") -> str:
     return fallback
 
 
+def lan_ipv6(fallback: str = "") -> str:
+    """Return the laptop LAN IPv6 address (no packet is sent)."""
+    if not socket.has_ipv6:
+        return fallback
+    try:
+        s = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
+        try:
+            s.connect(("2001:4860:4860::8888", 80))
+            ip = s.getsockname()[0]
+        finally:
+            s.close()
+        if ip and ip != "::" and not ip.lower().startswith("fe80"):
+            return ip
+    except OSError:
+        pass
+    return fallback
+
+
 def pairing_payload(
     code: str,
     host_id: str,
@@ -87,8 +106,20 @@ def pairing_payload(
     if not _HOST_ID_RE.match(host_id):
         raise ValueError("host_id must be 16 hex characters")
     address = address.strip()
-    if not _ADDRESS_RE.match(address):
-        raise ValueError("address must be an IPv4 address or host name")
+    if address.startswith("[") and address.endswith("]"):
+        inner = address[1:-1]
+        try:
+            ipaddress.IPv6Address(inner)
+        except ValueError:
+            raise ValueError("address must be an IPv4 or IPv6 address, or a host name")
+        address = f"[{inner}]"
+    elif ":" in address:
+        try:
+            address = f"[{ipaddress.IPv6Address(address)}]"
+        except ValueError:
+            raise ValueError("address must be an IPv4 or IPv6 address, or a host name")
+    elif not _ADDRESS_RE.match(address):
+        raise ValueError("address must be an IPv4 or IPv6 address, or a host name")
     port = int(port)
     if not 1 <= port <= 65535:
         raise ValueError("port out of range")

@@ -27,6 +27,7 @@ from .crypto import (
     relay_room_auth,
 )
 from .beacon import BEACON_PORT, format_beacon, lan_mac
+from .net import format_hostport, open_udp, resolve_host
 from .pairing import load_or_create_pairing, read_pairing, rotate_code
 from .power import run_power
 from .private_mode import PrivateMode
@@ -185,7 +186,7 @@ class Host:
             if self.cfg.relay_addr is None or not self.cfg.relay_room:
                 raise ValueError("relay_addr and relay_room must be set together")
             relay_host, relay_port = self.cfg.relay_addr
-            self.relay_addr = (socket.gethostbyname(str(relay_host)), int(relay_port))
+            self.relay_addr = resolve_host(str(relay_host), int(relay_port))
             self.relay_room = str(self.cfg.relay_room)
         self.path: Optional[str] = None
         self._relay_client_addr: Optional[tuple] = None
@@ -202,21 +203,9 @@ class Host:
         self._hello_failures: dict = {}
         self._hello_blocked_until: dict = {}
 
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        # Windows reports ICMP port-unreachable from a dead client as
-        # WSAECONNRESET on the next recvfrom, which would kill the net loop.
-        if sys.platform == "win32" and hasattr(socket, "SIO_UDP_CONNRESET"):
-            try:
-                self.sock.ioctl(socket.SIO_UDP_CONNRESET, False)
-            except OSError:
-                pass
-        try:
-            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20)
-            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 1 << 20)
-        except OSError:
-            pass
-        self.sock.bind((self.cfg.bind, self.cfg.port))
+        # Dual-stack UDP socket: IPv4 and IPv6. net.py turns off the Windows
+        # WSAECONNRESET report for ICMP port-unreachable from a dead client.
+        self.sock = open_udp(self.cfg.bind, self.cfg.port, buffers=True)
         self.sock.settimeout(0.05)
         self.address = self.sock.getsockname()
 
@@ -397,7 +386,7 @@ class Host:
         return {
             "code": self.code,
             "host_id": self.host_id.hex(),
-            "address": f"{self.address[0]}:{self.address[1]}",
+            "address": format_hostport(self.address[0], self.address[1]),
             "screen": f"{self.width}x{self.height}@{self.cfg.fps}",
             "encoder": self.encoder.name,
             "mac": (self.cfg.mac or lan_mac()).lower(),

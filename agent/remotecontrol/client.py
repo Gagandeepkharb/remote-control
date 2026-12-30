@@ -60,6 +60,7 @@ from .protocol import (
     unpack_monitors_result,
     unpack_header,
 )
+from .net import open_udp, resolve_host
 from .relay import encode_control, parse_control
 from .stats import SessionStats
 
@@ -105,11 +106,11 @@ class PhoneClient:
         # public address can also come from the relay.
         self.direct_addr: Optional[tuple] = None
         if host is not None and port is not None:
-            self.direct_addr = (host, int(port))
+            self.direct_addr = resolve_host(host, int(port))
         self.host_addr: Optional[tuple] = self.direct_addr
         self.relay_addr: Optional[tuple] = None
         if relay_addr is not None:
-            self.relay_addr = (str(relay_addr[0]), int(relay_addr[1]))
+            self.relay_addr = resolve_host(str(relay_addr[0]), int(relay_addr[1]))
         self.room = room
         self.direct_timeout_s = direct_timeout_s
         self.relay_host_addr: Optional[tuple] = None
@@ -132,19 +133,7 @@ class PhoneClient:
         self._adapt_lost = 0
         self.master = derive_master_key(code, self.host_id)
 
-        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        if sys.platform == "win32" and hasattr(socket, "SIO_UDP_CONNRESET"):
-            try:
-                self.sock.ioctl(socket.SIO_UDP_CONNRESET, False)
-            except OSError:
-                pass
-        try:
-            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 1 << 20)
-            self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, 1 << 20)
-        except OSError:
-            pass
-        self.sock.bind((bind, 0))
+        self.sock = open_udp(bind, 0, buffers=True)
         self.sock.settimeout(0.02)
 
         self.session = secrets.randbits(32) or 1

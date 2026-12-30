@@ -159,6 +159,9 @@ and install it on the phone. To build the APK yourself, see
    command, or run `python -m remotecontrol pairing --qr` on a running host.
    When the host would bind to loopback only (`127.0.0.1`, the default),
    `--qr` binds `0.0.0.0` instead so the phone can reach it.
+   The host listens on IPv4 and IPv6. Use `--bind ::` to listen on IPv6
+   only. The QR code puts an IPv6 host in brackets, for example
+   `[2001:db8::1]`.
    The terminal prints the QR code with the laptop LAN address, port, code,
    host ID, MAC and helper port. In the app, tap **Scan QR code**, point the
    camera at the code, and the app fills the fields and connects. The QR code
@@ -219,7 +222,9 @@ them):
 | `--qr` | off | Print the pairing QR code at start and after each code rotation. A loopback bind (`127.0.0.1`, the default) becomes `0.0.0.0` so the phone can reach the host. |
 
 The host binds to `127.0.0.1` by default. Always pass `--bind 0.0.0.0` when
-the phone connects over the network. The included Startup shortcut does this.
+the phone connects over the network. `0.0.0.0` listens on IPv4 and IPv6. Use
+`--bind ::` for IPv6 on all interfaces. The included Startup shortcut uses
+`--bind 0.0.0.0`.
 
 The Startup shortcut starts the host and the helper at login, but it does not
 restart them if they stop. To keep the host running, see
