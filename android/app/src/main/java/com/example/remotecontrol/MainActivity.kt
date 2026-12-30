@@ -155,6 +155,7 @@ class MainActivity : Activity() {
                 .setTitle("Saved laptops")
                 .setItems(labels) { _, which ->
                     val picked = list[which]
+            if (laptopKey(picked) != currentKey) PairingStore.resetQualityIndex(this@MainActivity)
                     fillFromSaved(picked)
                     currentKey = laptopKey(picked)
                     laptops = laptops.select(currentKey)
