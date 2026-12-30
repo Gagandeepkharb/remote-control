@@ -118,6 +118,7 @@ const val EV_WHEEL = 3
 const val EV_KEY = 4
 const val EV_TEXT = 5
 const val EV_CLOSE = 6
+const val EV_KEY_EXT = 7 // key with a 32-bit keysym (media keys, above 0xFFFF)
 
 const val KEY_BACKSPACE = 0xFF08
 const val KEY_TAB = 0xFF09
@@ -139,6 +140,27 @@ const val KEY_F9 = 0xFFC6
 const val KEY_F10 = 0xFFC7
 const val KEY_F11 = 0xFFC8
 const val KEY_F12 = 0xFFC9
+const val KEY_F13 = 0xFFCA
+const val KEY_F14 = 0xFFCB
+const val KEY_F15 = 0xFFCC
+const val KEY_F16 = 0xFFCD
+const val KEY_F17 = 0xFFCE
+const val KEY_F18 = 0xFFCF
+const val KEY_F19 = 0xFFD0
+const val KEY_F20 = 0xFFD1
+const val KEY_F21 = 0xFFD2
+const val KEY_F22 = 0xFFD3
+const val KEY_F23 = 0xFFD4
+const val KEY_F24 = 0xFFD5
+
+// Media keys (#139): X11 keysyms above 0xFFFF, so they need EV_KEY_EXT.
+const val KEY_MEDIA_PLAY_PAUSE = 0x1008FF14
+const val KEY_MEDIA_NEXT = 0x1008FF17
+const val KEY_MEDIA_PREV = 0x1008FF16
+const val KEY_MEDIA_STOP = 0x1008FF15
+const val KEY_MEDIA_MUTE = 0x1008FF12
+const val KEY_MEDIA_VOLUME_DOWN = 0x1008FF11
+const val KEY_MEDIA_VOLUME_UP = 0x1008FF13
 
 const val MOD_SHIFT = 0x01
 const val MOD_CTRL = 0x02
@@ -338,6 +360,16 @@ fun encodeInputKey(seq: Int, keysym: Int, pressed: Boolean, modifiers: Int = 0):
     putU16(b, 5, keysym)
     b[7] = (if (pressed) 1 else 0).toByte()
     b[8] = modifiers.toByte()
+    return b
+}
+
+fun encodeInputKeyExt(seq: Int, keysym: Int, pressed: Boolean, modifiers: Int = 0): ByteArray {
+    val b = ByteArray(INPUT_HEADER + 6)
+    putU32(b, 0, seq)
+    b[4] = EV_KEY_EXT.toByte()
+    putU32(b, 5, keysym)
+    b[9] = (if (pressed) 1 else 0).toByte()
+    b[10] = modifiers.toByte()
     return b
 }
 

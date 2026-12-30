@@ -137,9 +137,10 @@ u32 seq | u8 type | body
 | 1 | MOUSE_MOVE | `<u16 x, u16 y>` normalized |
 | 2 | MOUSE_BUTTON | `<u8 button, u8 pressed, u16 x, u16 y>` button 1 left, 2 middle, 3 right |
 | 3 | WHEEL | `<i16 dx, i16 dy>` |
-| 4 | KEY | `<u16 keysym, u8 pressed, u8 modifiers>` keysyms are X11 keysym codes; modifiers bit 0 shift, 1 ctrl, 2 alt, 3 super |
+| 4 | KEY | `<u16 keysym, u8 pressed, u8 modifiers>` keysyms are X11 keysym codes; modifiers bit 0 shift, 1 ctrl, 2 alt, 3 super. Covers keysyms up to 0xFFFF, including F1..F24 |
 | 5 | TEXT | `<u8 length, utf8 bytes>` max 64 bytes |
 | 6 | CLOSE | empty; host ends the session |
+| 7 | KEY_EXT | `<u32 keysym, u8 pressed, u8 modifiers>` like KEY, for keysyms above 0xFFFF such as the media keys `0x1008FF11..0x1008FF17` (#139) |
 
 Reliability for input:
 
@@ -367,6 +368,6 @@ overrides the saved value for that run.
 | Idle payload `<u8>` | `protocol.py` | `Protocol.kt` |
 | Private payload `<u8>` | `protocol.py` | `Protocol.kt` |
 | Clipboard payloads `<u8 status, utf8>` / 8192-byte cut | `protocol.py` | `Protocol.kt` |
-| Key codes (X11 keysyms) | `inputs.py` | `Protocol.kt` |
+| Key codes (X11 keysyms, F1..F24, media keys) | `inputs.py` | `Protocol.kt` |
 
 Verified by `android/app/src/test/java/com/example/remotecontrol/ProtocolVectorsTest.kt` (20 JVM tests) against vectors from `agent/tools/gen_vectors.py`: the Kotlin master key, HKDF session and wake keys, sealed `HELLO` bytes, opened `HELLO_ACK`, reassembled video fragments, all input encoders, the idle payload, the clipboard text payloads and the wake packets (a byte-identical sealed `T_WAKE` / `T_WAKE_ACK` and the opened Python wake packets) match the Python implementation exactly. Rerun `gen_vectors.py` and the Android tests after any protocol change. What remains unverified is Android framework behavior on a device (MediaCodec, sockets, service).

@@ -55,6 +55,20 @@ def test_vk_map_covers_letters_digits_and_special_keys():
         assert vk[0xFFBE + i] == 0x70 + i
 
 
+def test_vk_map_covers_f13_to_f24_and_media_keys():
+    # #139: F13..F24 use VK_F13..VK_F24, media keys use the Windows media VKs.
+    vk = build_vk_map()
+    for i in range(12, 24):
+        assert vk[0xFFBE + i] == 0x70 + i
+    assert vk[0x1008FF14] == 0xB3  # play/pause
+    assert vk[0x1008FF17] == 0xB0  # next
+    assert vk[0x1008FF16] == 0xB1  # previous
+    assert vk[0x1008FF15] == 0xB2  # stop
+    assert vk[0x1008FF12] == 0xAD  # mute
+    assert vk[0x1008FF11] == 0xAE  # volume down
+    assert vk[0x1008FF13] == 0xAF  # volume up
+
+
 @pytest.mark.skipif(sys.platform == "win32", reason="checks non-Windows failure path")
 def test_win_injector_requires_windows():
     with pytest.raises(RuntimeError):

@@ -10,6 +10,9 @@ from remotecontrol.inputs import (
     EV_MOUSE_MOVE,
     EV_TEXT,
     EV_WHEEL,
+    KEY_F13,
+    KEY_MEDIA_PLAY_PAUSE,
+    KEY_MEDIA_VOLUME_UP,
     KEY_RETURN,
     MOD_CTRL,
     MOUSE_LEFT,
@@ -31,6 +34,9 @@ from remotecontrol.inputs import (
         InputEvent.wheel(-1, 5),
         InputEvent.key(KEY_RETURN, True, MOD_CTRL),
         InputEvent.key(0x61, False),
+        InputEvent.key(KEY_F13, True),
+        InputEvent.key_ext(KEY_MEDIA_PLAY_PAUSE, True),
+        InputEvent.key_ext(KEY_MEDIA_VOLUME_UP, False, MOD_CTRL),
         InputEvent.text_event("hello world"),
         InputEvent.close(),
     ],
@@ -40,6 +46,32 @@ def test_input_roundtrip(event):
     seq, decoded = decode_input(payload)
     assert seq == 42
     assert decoded == event
+
+
+def test_f13_to_f24_use_key_event():
+    # F13..F24 fit in the 16-bit keysym of EV_KEY (#139).
+    for i in range(12):
+        payload = encode_input(1, InputEvent.key(KEY_F13 + i, True))
+        seq, decoded = decode_input(payload)
+        assert seq == 1
+        assert decoded.keysym == KEY_F13 + i
+        assert decoded.type == EV_KEY
+
+
+def test_media_keys_use_key_ext():
+    # Media keysyms are above 0xFFFF, so they need EV_KEY_EXT (#139).
+    payload = encode_input(2, InputEvent.key_ext(KEY_MEDIA_PLAY_PAUSE, True, MOD_CTRL))
+    assert payload[4] == 7
+    seq, decoded = decode_input(payload)
+    assert seq == 2
+    assert decoded.keysym == KEY_MEDIA_PLAY_PAUSE
+    assert decoded.pressed is True
+    assert decoded.modifiers == MOD_CTRL
+
+
+def test_short_key_ext_payload_rejected():
+    with pytest.raises(ValueError):
+        decode_input(b"\x01\x00\x00\x00\x07\x00")
 
 
 def test_text_truncates_to_64_bytes():

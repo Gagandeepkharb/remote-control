@@ -218,6 +218,10 @@ class RemoteSession(
     fun sendWheel(dx: Int, dy: Int) = sendInput { seq -> encodeInputWheel(seq, dx, dy) }
     fun sendKey(keysym: Int, pressed: Boolean, modifiers: Int = 0) =
         sendInput { seq -> encodeInputKey(seq, keysym, pressed, modifiers) }
+
+    /** Key with a 32-bit keysym, for media keys above 0xFFFF (#139). */
+    fun sendKeyExt(keysym: Int, pressed: Boolean, modifiers: Int = 0) =
+        sendInput { seq -> encodeInputKeyExt(seq, keysym, pressed, modifiers) }
     fun sendText(text: String) = sendInput { seq -> encodeInputText(seq, text) }
 
     /** Turn private mode on or off on the host (blank screen + mute).

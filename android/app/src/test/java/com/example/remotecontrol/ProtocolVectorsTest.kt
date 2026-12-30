@@ -229,6 +229,11 @@ class ProtocolVectorsTest {
         )
         assertEquals(hexString("input_wheel"), encodeInputWheel(9, 0, -3).toHex())
         assertEquals(hexString("input_key"), encodeInputKey(10, 0xFF0D, true, 3).toHex())
+        // Media key (#139): EV_KEY_EXT with a 32-bit keysym.
+        assertEquals(
+            hexString("input_key_ext"),
+            encodeInputKeyExt(13, KEY_MEDIA_PLAY_PAUSE, true, 0).toHex()
+        )
         assertEquals(hexString("input_text"), encodeInputText(11, "hi").toHex())
         assertEquals(hexString("input_close"), encodeInputClose(12).toHex())
     }

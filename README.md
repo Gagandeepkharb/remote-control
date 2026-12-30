@@ -37,7 +37,8 @@ local network or Tailscale.
   (LAN or Tailscale). An optional LAN wake-up packet can wake the laptop from
   sleep or hibernate.
 - **Keyboard controls:** send Ctrl, Alt, Shift and Windows modifier keys, plus
-  the F1–F12 function keys, from the phone.
+  the F1–F24 function keys and media keys (play/pause, next, previous, stop,
+  mute, volume), from the phone.
 - **Clipboard text:** copy text in either direction between the phone and laptop.
 - **Power menu:** lock, sign out, sleep or restart the laptop with a confirmation.
 - **Monitor picker:** choose which connected laptop display to share.
@@ -361,7 +362,7 @@ docs/                  architecture, protocol and testing notes
 ## Testing
 
 ```bash
-# Python (206 tests: unit, security and loopback end-to-end)
+# Python (213 tests: unit, security and loopback end-to-end)
 cd agent
 ..\.venv\Scripts\python.exe -m pytest        # Windows
 ../.venv/bin/python -m pytest                # Linux and macOS

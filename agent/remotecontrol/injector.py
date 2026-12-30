@@ -16,6 +16,7 @@ from typing import List
 
 from .inputs import (
     EV_KEY,
+    EV_KEY_EXT,
     EV_MOUSE_BUTTON,
     EV_MOUSE_MOVE,
     EV_TEXT,
@@ -122,7 +123,7 @@ class X11Xdotool(Injector):
             btn = "4" if event.dy > 0 else "5"
             for _ in range(min(abs(event.dy), 10)):
                 self._run("click", btn)
-        elif event.type == EV_KEY:
+        elif event.type in (EV_KEY, EV_KEY_EXT):
             for code, up in key_sequence(event.keysym, event.pressed, event.modifiers, MODIFIER_KEYSYMS):
                 self._run("keyup" if up else "keydown", f"0x{code:x}")
         elif event.type == EV_TEXT:
@@ -164,8 +165,21 @@ def build_vk_map() -> dict[int, int]:
             0xFFBE: 0x70,  # F1
         }
     )
-    for i in range(12):
+    # F1..F24 -> VK_F1..VK_F24 (#139)
+    for i in range(24):
         vk[0xFFBE + i] = 0x70 + i
+    # Media keys -> Windows media virtual keys (#139)
+    vk.update(
+        {
+            0x1008FF14: 0xB3,  # XF86AudioPlay -> VK_MEDIA_PLAY_PAUSE
+            0x1008FF15: 0xB2,  # XF86AudioStop -> VK_MEDIA_STOP
+            0x1008FF16: 0xB1,  # XF86AudioPrev -> VK_MEDIA_PREV_TRACK
+            0x1008FF17: 0xB0,  # XF86AudioNext -> VK_MEDIA_NEXT_TRACK
+            0x1008FF12: 0xAD,  # XF86AudioMute -> VK_VOLUME_MUTE
+            0x1008FF11: 0xAE,  # XF86AudioLowerVolume -> VK_VOLUME_DOWN
+            0x1008FF13: 0xAF,  # XF86AudioRaiseVolume -> VK_VOLUME_UP
+        }
+    )
     return vk
 
 
@@ -247,7 +261,7 @@ class WinSendInput(Injector):
                 self._send_mouse(flag if event.pressed else flag << 1)
         elif event.type == EV_WHEEL:
             self._send_mouse(0x0800, data=(event.dy & 0xFFFF) << 16)
-        elif event.type == EV_KEY:
+        elif event.type in (EV_KEY, EV_KEY_EXT):
             vk = self._vk.get(event.keysym)
             if vk:
                 for code, up in key_sequence(vk, event.pressed, event.modifiers, MODIFIER_VKS):

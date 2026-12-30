@@ -84,11 +84,11 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 | `test_protocol.py` | 12 | Header pack/unpack, AEAD roundtrip, tamper rejection (payload and header), wrong code rejected, direction keys differ, replay rejected, replay window, bad version, fragment/reassembly (in order, reversed), missing fragment not delivered and cleaned up when a newer frame completes, duplicate fragments, pending limit |
 
-| `test_inputs.py` | 16 | Roundtrip for every event type, text truncation at 64 bytes, unknown type, short payload, dedupe in order/duplicates/reorder/old |
+| `test_inputs.py` | 22 | Roundtrip for every event type, F13..F24 on KEY, media keys on KEY_EXT, text truncation at 64 bytes, unknown type, short payload (KEY_EXT too), dedupe in order/duplicates/reorder/old (#139) |
 
 | `test_encoder_capture.py` | 7 | Synthetic frame shape and change, encoder/decoder roundtrip, first frame is IDR, later frames not IDR, decoded image quality (mean abs error < 30), forced keyframe, IDR detection |
 
-| `test_injector.py` | 11 | Recorder, factory, X11 keysym -> Windows virtual-key map, non-Windows guard, bad backend, xdotool guard, modifier order and combos (Ctrl+C, Alt+Tab, Shift+Ctrl, Win/F keys) (#59) |
+| `test_injector.py` | 12 | Recorder, factory, X11 keysym -> Windows virtual-key map (F1..F12, F13..F24, media keys #139), non-Windows guard, bad backend, xdotool guard, modifier order and combos (Ctrl+C, Alt+Tab, Shift+Ctrl, Win/F keys) (#59) |
 
 | `test_monitor.py` | 12 | `--monitor` (#64) with a fake `mss` and a fake `dxcam` of two monitors: the number reaches the capture, a number that does not exist is an error, the pointer lands on the shared monitor, the SendInput position comes back to the same pixel, the host option |
 
@@ -121,7 +121,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 | `test_power.py` | 5 | Power action payload round-trip, unsupported-system handling, Windows action failure reporting, phone command reaching the host and host failure status |
 | `test_smoke.py` | 1 | Host CLI streams frames to a loopback client (smoke test) |
 
-Total: 206 tests. One test skips on Windows (the non-Windows injector guard).
+Total: 213 tests. One test skips on Windows (the non-Windows injector guard).
 
 
 ### End-to-end tests over real loopback UDP
@@ -142,7 +142,7 @@ Total: 206 tests. One test skips on Windows (the non-Windows injector guard).
 
 
 
-`android/app/src/test/java/.../ProtocolVectorsTest.kt` (23 tests) against vectors produced by the Python code, `AdaptiveBitrateTest.kt` (5 tests) for the adaptive bitrate step logic, plus `WakeUnitTest.kt` (6 tests) for the beacon parser, MAC check and Wake-on-LAN magic packet (102 bytes: 6 x 0xFF + MAC repeated 16 times), plus `QrUnitTest.kt` (4 tests) for the QR pairing text parser and the pure-Kotlin QR decoder against Python-generated matrices, plus `InputResendTest.kt` (2 tests) for the input resend delay (#48), plus `LinkStatsTest.kt` (9 tests) for the connection report jitter and score (#49), the text of the diagnostics block (#56) and the last ping and path line on the main screen (#140), plus `LaptopListTest.kt` (6 tests) for the saved laptop list (#24): add/replace by host id, select, rename, delete, JSON roundtrip and old single-laptop migration, and the saved last ping and path (#140) and chosen monitor per laptop (#136), plus `QualityIndexTest.kt` (2 tests) for the remembered quality preset bounds (#118). Total 57 JVM tests.
+`android/app/src/test/java/.../ProtocolVectorsTest.kt` (23 tests, including the media key `EV_KEY_EXT` vector #139) against vectors produced by the Python code, `AdaptiveBitrateTest.kt` (5 tests) for the adaptive bitrate step logic, plus `WakeUnitTest.kt` (6 tests) for the beacon parser, MAC check and Wake-on-LAN magic packet (102 bytes: 6 x 0xFF + MAC repeated 16 times), plus `QrUnitTest.kt` (4 tests) for the QR pairing text parser and the pure-Kotlin QR decoder against Python-generated matrices, plus `InputResendTest.kt` (2 tests) for the input resend delay (#48), plus `LinkStatsTest.kt` (9 tests) for the connection report jitter and score (#49), the text of the diagnostics block (#56) and the last ping and path line on the main screen (#140), plus `LaptopListTest.kt` (6 tests) for the saved laptop list (#24): add/replace by host id, select, rename, delete, JSON roundtrip and old single-laptop migration, and the saved last ping and path (#140) and chosen monitor per laptop (#136), plus `QualityIndexTest.kt` (2 tests) for the remembered quality preset bounds (#118). Total 57 JVM tests.
 
 
 - PBKDF2 master key, HKDF direction keys (exact hex match)

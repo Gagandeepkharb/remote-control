@@ -35,6 +35,7 @@ from .injector import Injector, create_injector
 from .inputs import (
     EV_CLOSE,
     EV_KEY,
+    EV_KEY_EXT,
     EV_MOUSE_BUTTON,
     EV_MOUSE_MOVE,
     EV_TEXT,
@@ -774,7 +775,7 @@ class Host:
             d[side + ("_down" if event.pressed else "_up")] += 1
         elif event.type == EV_WHEEL:
             d["wheel"] += 1
-        elif event.type == EV_KEY:
+        elif event.type in (EV_KEY, EV_KEY_EXT):
             d["keys"] += 1
         elif event.type == EV_TEXT:
             d["texts"] += 1
