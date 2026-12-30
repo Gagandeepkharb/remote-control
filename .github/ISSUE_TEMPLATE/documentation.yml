@@ -1,0 +1,43 @@
+name: Documentation fix
+description: Report a wrong, missing or unclear step in the README or docs.
+labels: ["documentation", "good first issue"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not report security problems here. See [SECURITY.md](https://github.com/gaurav09x/remote-control/blob/main/SECURITY.md).
+
+        Small doc fixes are welcome as a pull request.
+
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: The file or section with the problem.
+      placeholder: README.md, Quick start step 2
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is wrong or unclear
+      description: Show the text that is wrong, or the step that is hard to follow.
+    validations:
+      required: true
+
+  - type: textarea
+    id: fix
+    attributes:
+      label: Suggested fix
+      description: Optional. A corrected sentence or the missing step.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: secrets
+    attributes:
+      label: Private data
+      options:
+        - label: I removed the pairing code, IP addresses and host id from this report.
+          required: true
