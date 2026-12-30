@@ -87,6 +87,8 @@ class SessionActivity : Activity() {
     private var reconnectScheduled = false
     private var pairingRejected = false
     private var qualityIndex = 2
+    // #136: monitor saved for this laptop. 0 = main monitor.
+    private var monitorIndex = 0
 
     private var videoW = 16
     private var videoH = 9
@@ -195,6 +197,11 @@ class SessionActivity : Activity() {
         relayHost = intent.getStringExtra("relay_host") ?: ""
         relayPort = intent.getIntExtra("relay_port", 0)
         room = intent.getStringExtra("room") ?: ""
+        // #136: load the monitor saved for this laptop.
+        try {
+            monitorIndex = PairingStore.loadList(this).activeLaptop()?.monitor ?: 0
+        } catch (_: Exception) {
+        }
 
         // Keep the video centred and letterboxed to the desktop aspect ratio.
         videoContainer.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> fitVideo() }
@@ -620,6 +627,15 @@ class SessionActivity : Activity() {
                     videoH = picked.height
                     fitVideo()
                 }
+                // #136: save the monitor the host now shares with this laptop.
+                if (current != monitorIndex) {
+                    monitorIndex = current
+                    try {
+                        val key = hostId.ifBlank { "$host:$port" }
+                        PairingStore.updateMonitor(this@SessionActivity, key, current)
+                    } catch (_: Exception) {
+                    }
+                }
                 if (!monitorPickerPending) {
                     Toast.makeText(
                         this@SessionActivity,
@@ -698,6 +714,7 @@ class SessionActivity : Activity() {
 
     private fun createSession(): RemoteSession =
         RemoteSession(host, port, code, hostId, sessionListener, relayHost, relayPort, room)
+            .also { it.preferredMonitor = monitorIndex }
 
     private fun scheduleReconnect(message: String) {
         if (destroyed || pairingRejected || reconnectScheduled) return
