@@ -138,23 +138,45 @@ class MainActivity : Activity() {
             PairingStore.saveList(this, laptops)
         }
 
-        fun showLaptops() {
+        fun confirmForgetAll(count: Int) {
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Forget all laptops?")
+                .setMessage("The saved details for all $count laptop(s) are removed from the phone. You will need to pair again to reconnect.")
+                .setPositiveButton("Forget all") { _, _ ->
+                    laptops = laptops.clearAll()
+                    PairingStore.clearAll(this@MainActivity)
+                    currentKey = ""
+                    nameInput.setText("")
+                    hostInput.setText("")
+                    portInput.setText("47800")
+                    codeInput.setText("")
+                    hostIdInput.setText("")
+                    statusText.text = "All saved laptops forgotten."
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
+
+    fun showLaptops() {
             laptops = PairingStore.loadList(this)
             if (laptops.laptops.isEmpty()) {
                 statusText.text = "No saved laptops yet. Connect once to save one."
                 return
             }
             val list = laptops.laptops
-            val labels = list.map { s ->
+            val entries = list.map { s ->
                 val who = laptopName(s)
                 val where = if (s.host.isNotEmpty()) s.host else s.hostId
                 val mark = if (laptopKey(s) == laptops.active) " (last used)" else ""
                 "$who - $where$mark"
-            }.toTypedArray()
+            }
+        val labels = (entries + "Forget all laptops").toTypedArray()
             val dialog = AlertDialog.Builder(this@MainActivity)
                 .setTitle("Saved laptops")
                 .setItems(labels) { _, which ->
+                    if (which == list.size) { confirmForgetAll(list.size); return@setItems }
                     val picked = list[which]
+            if (laptopKey(picked) != currentKey) PairingStore.resetQualityIndex(this@MainActivity)
                     fillFromSaved(picked)
                     currentKey = laptopKey(picked)
                     laptops = laptops.select(currentKey)

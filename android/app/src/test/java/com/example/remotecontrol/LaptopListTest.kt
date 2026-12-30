@@ -150,4 +150,13 @@ class LaptopListTest {
         val keyed = LaptopList().upsert(plain).updateCode(laptopKey(plain), "new")
         assertEquals("new", keyed.activeLaptop()?.code)
     }
+
+    @Test
+    fun clearAllForgetsEveryLaptop() {
+        val list = LaptopList().upsert(pc("A", "aaaaaaaaaaaaaaaa")).upsert(pc("B", "bbbbbbbbbbbbbbbb"))
+        val cleared = list.clearAll()
+        assertEquals(0, cleared.laptops.size)
+        assertEquals("", cleared.active)
+        assertNull(cleared.activeLaptop())
+    }
 }

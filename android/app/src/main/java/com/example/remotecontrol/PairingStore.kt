@@ -26,6 +26,7 @@ object PairingStore {
     private const val PREFS = "pairing"
     private const val KEY_BLOB = "laptop"
     private const val KEY_LIST = "laptops"
+    private const val KEY_QUALITY = "quality_index"
     private const val KEYSTORE = "AndroidKeyStore"
     private const val ALIAS = "rc_pairing_key"
 
@@ -210,6 +211,12 @@ object PairingStore {
         return list
     }
 
+    /** Remove every saved laptop and the legacy single-laptop blob. */
+    fun clearAll(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_BLOB).remove(KEY_LIST).apply()
+    }
+
     /** Save the last ping and path for a saved laptop (#140). */
     fun updateLastLink(ctx: Context, key: String, pingMs: Double, path: String): LaptopList {
         val list = loadList(ctx).updateLastLink(key, pingMs, path)
@@ -225,6 +232,27 @@ object PairingStore {
     }
 
     /** Old single-laptop API: save the active laptop. */
+    /** Clamp a stored quality index to the available presets. */
+    fun sanitizeQualityIndex(value: Int, presetCount: Int, default: Int = 2): Int =
+        if (presetCount <= 0) default else value.coerceIn(0, presetCount - 1)
+
+    fun loadQualityIndex(ctx: Context, presetCount: Int, default: Int = 2): Int {
+        val stored = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getInt(KEY_QUALITY, default)
+        return sanitizeQualityIndex(stored, presetCount, default)
+    }
+
+    fun saveQualityIndex(ctx: Context, index: Int) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putInt(KEY_QUALITY, index).apply()
+    }
+
+    /** Forget the saved preset, e.g. when a different laptop is picked. */
+    fun resetQualityIndex(ctx: Context) {
+        ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .remove(KEY_QUALITY).apply()
+    }
+
     fun save(ctx: Context, saved: Saved) {
         upsert(ctx, saved)
     }
