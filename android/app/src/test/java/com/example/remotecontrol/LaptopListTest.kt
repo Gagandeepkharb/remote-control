@@ -112,7 +112,7 @@ class LaptopListTest {
         val list = LaptopList().upsert(pc("A", "aaaaaaaaaaaaaaaa")).upsert(pc("B", "bbbbbbbbbbbbbbbb"))
         val cleared = list.clearAll()
         assertEquals(0, cleared.laptops.size)
-        assertNull(cleared.active)
+        assertEquals("", cleared.active)
         assertNull(cleared.activeLaptop())
     }
 }

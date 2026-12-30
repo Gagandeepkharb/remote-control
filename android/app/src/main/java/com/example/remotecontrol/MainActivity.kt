@@ -137,23 +137,23 @@ class MainActivity : Activity() {
         }
 
         fun confirmForgetAll(count: Int) {
-        AlertDialog.Builder(this@MainActivity)
-            .setTitle("Forget all laptops?")
-            .setMessage("The saved details for all $count laptop(s) are removed from the phone. You will need to pair again to reconnect.")
-            .setPositiveButton("Forget all") { _, _ ->
-                laptops = laptops.clearAll()
-                PairingStore.clearAll(this@MainActivity)
-                currentKey = ""
-                nameInput.setText("")
-                hostInput.setText("")
-                portInput.setText("47800")
-                codeInput.setText("")
-                hostIdInput.setText("")
-                statusText.text = "All saved laptops forgotten."
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
+            AlertDialog.Builder(this@MainActivity)
+                .setTitle("Forget all laptops?")
+                .setMessage("The saved details for all $count laptop(s) are removed from the phone. You will need to pair again to reconnect.")
+                .setPositiveButton("Forget all") { _, _ ->
+                    laptops = laptops.clearAll()
+                    PairingStore.clearAll(this@MainActivity)
+                    currentKey = ""
+                    nameInput.setText("")
+                    hostInput.setText("")
+                    portInput.setText("47800")
+                    codeInput.setText("")
+                    hostIdInput.setText("")
+                    statusText.text = "All saved laptops forgotten."
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
+        }
 
     fun showLaptops() {
             laptops = PairingStore.loadList(this)
@@ -168,7 +168,7 @@ class MainActivity : Activity() {
                 val mark = if (laptopKey(s) == laptops.active) " (last used)" else ""
                 "$who - $where$mark"
             }
-    val labels = (entries + "Forget all laptops").toTypedArray()
+        val labels = (entries + "Forget all laptops").toTypedArray()
             val dialog = AlertDialog.Builder(this@MainActivity)
                 .setTitle("Saved laptops")
                 .setItems(labels) { _, which ->
