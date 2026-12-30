@@ -12,6 +12,7 @@ from remotecontrol.inputs import (
     MOUSE_LEFT,
     InputEvent,
 )
+from remotecontrol.protocol import T_INPUT
 from remotecontrol.stats import SampleSet
 
 from .helpers import LossyProxy, make_host, wait_until
@@ -89,6 +90,30 @@ def test_input_injection_and_cursor_echo(host):
         assert rtt["p50"] < 40.0
         assert c.input_lost == 0
         print("INPUT RTT", SampleSet.fmt(rtt))
+    finally:
+        c.close()
+
+
+def test_host_ignores_unknown_and_short_input(host):
+    """An unknown input type or a short body must not crash the host (#139)."""
+    c = _client(host)
+    try:
+        assert c.connect(3.0)
+        before = host.stats_snapshot()["inputs_applied"]
+        # Unknown input type 99: what an old host sees from a new phone.
+        c.sock.sendto(c.c2h.seal(T_INPUT, b"\x01\x00\x00\x00\x63"), c.host_addr)
+        # KEY_EXT with a 1-byte body instead of 6.
+        c.sock.sendto(c.c2h.seal(T_INPUT, b"\x02\x00\x00\x00\x07\x00"), c.host_addr)
+        # A valid event after both still gets through.
+        c.send_input(InputEvent.key(KEY_RETURN, True))
+
+        def applied():
+            c.poll(0.01)
+            return host.stats_snapshot()["inputs_applied"] > before
+
+        assert wait_until(applied, 2.0)
+        assert host.stats_snapshot()["inputs_applied"] == before + 1
+        assert host.injector.events[-1].keysym == KEY_RETURN
     finally:
         c.close()
 

@@ -6,10 +6,14 @@ import pytest
 from remotecontrol.inputs import (
     EV_CLOSE,
     EV_KEY,
+    EV_KEY_EXT,
     EV_MOUSE_BUTTON,
     EV_MOUSE_MOVE,
     EV_TEXT,
     EV_WHEEL,
+    KEY_F13,
+    KEY_MEDIA_PLAY_PAUSE,
+    KEY_MEDIA_VOLUME_UP,
     KEY_RETURN,
     MOD_CTRL,
     MOUSE_LEFT,
@@ -31,6 +35,9 @@ from remotecontrol.inputs import (
         InputEvent.wheel(-1, 5),
         InputEvent.key(KEY_RETURN, True, MOD_CTRL),
         InputEvent.key(0x61, False),
+        InputEvent.key(KEY_F13, True),
+        InputEvent.key_ext(KEY_MEDIA_PLAY_PAUSE, True),
+        InputEvent.key_ext(KEY_MEDIA_VOLUME_UP, False, MOD_CTRL),
         InputEvent.text_event("hello world"),
         InputEvent.close(),
     ],
@@ -40,6 +47,57 @@ def test_input_roundtrip(event):
     seq, decoded = decode_input(payload)
     assert seq == 42
     assert decoded == event
+
+
+def test_f13_to_f24_use_key_event():
+    # F13..F24 fit in the 16-bit keysym of EV_KEY (#139).
+    for i in range(12):
+        payload = encode_input(1, InputEvent.key(KEY_F13 + i, True))
+        seq, decoded = decode_input(payload)
+        assert seq == 1
+        assert decoded.keysym == KEY_F13 + i
+        assert decoded.type == EV_KEY
+
+
+def test_media_keys_use_key_ext():
+    # Media keysyms are above 0xFFFF, so they need EV_KEY_EXT (#139).
+    payload = encode_input(2, InputEvent.key_ext(KEY_MEDIA_PLAY_PAUSE, True, MOD_CTRL))
+    assert payload[4] == 7
+    seq, decoded = decode_input(payload)
+    assert seq == 2
+    assert decoded.keysym == KEY_MEDIA_PLAY_PAUSE
+    assert decoded.pressed is True
+    assert decoded.modifiers == MOD_CTRL
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"\x01\x00\x00\x00\x01\x00\x00",  # MOUSE_MOVE needs 4 body bytes
+        b"\x01\x00\x00\x00\x02\x00\x00\x00",  # MOUSE_BUTTON needs 6
+        b"\x01\x00\x00\x00\x03\x00\x00",  # WHEEL needs 4
+        b"\x01\x00\x00\x00\x04\x00\x00",  # KEY needs 4
+        b"\x01\x00\x00\x00\x07\x00",  # KEY_EXT needs 6 (#139)
+        b"\x01\x00\x00\x00\x05",  # TEXT needs the length byte
+    ],
+)
+def test_short_body_rejected_as_value_error(payload):
+    # The host catches ValueError; every short body must raise it, not
+    # struct.error or IndexError.
+    with pytest.raises(ValueError):
+        decode_input(payload)
+
+
+def test_text_longer_than_declared_length_rejected():
+    # Declared length 5, but only 2 bytes of text follow.
+    with pytest.raises(ValueError):
+        decode_input(b"\x01\x00\x00\x00\x05\x05hi")
+
+
+def test_text_truncated_to_declared_length():
+    seq, decoded = decode_input(b"\x01\x00\x00\x00\x05\x02hiXX")
+    assert seq == 1
+    assert decoded.text == "hi"
 
 
 def test_text_truncates_to_64_bytes():

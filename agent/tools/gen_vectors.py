@@ -90,6 +90,7 @@ def main() -> int:
         "input_mouse_button": encode_input(8, InputEvent.mouse_button(1, True, 100, 200)),
         "input_wheel": encode_input(9, InputEvent.wheel(0, -3)),
         "input_key": encode_input(10, InputEvent.key(0xFF0D, True, 3)),
+        "input_key_ext": encode_input(13, InputEvent.key_ext(0x1008FF14, True, 0)),
         "input_text": encode_input(11, InputEvent.text_event("hi")),
         "input_close": encode_input(12, InputEvent.close()),
     }
@@ -125,6 +126,7 @@ def main() -> int:
         "input_mouse_button": inputs["input_mouse_button"].hex(),
         "input_wheel": inputs["input_wheel"].hex(),
         "input_key": inputs["input_key"].hex(),
+        "input_key_ext": inputs["input_key_ext"].hex(),
         "input_text": inputs["input_text"].hex(),
         "input_close": inputs["input_close"].hex(),
         "idle_idle": pack_idle(True).hex(),

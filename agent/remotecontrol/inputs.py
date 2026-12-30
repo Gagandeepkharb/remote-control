@@ -18,6 +18,7 @@ EV_WHEEL = 3
 EV_KEY = 4
 EV_TEXT = 5
 EV_CLOSE = 6  # client asks host to end the session
+EV_KEY_EXT = 7  # key with a 32-bit keysym (media keys, above 0xFFFF)
 
 # X11 keysyms (portable key codes)
 KEY_BACKSPACE = 0xFF08
@@ -54,6 +55,27 @@ KEY_F9 = 0xFFC6
 KEY_F10 = 0xFFC7
 KEY_F11 = 0xFFC8
 KEY_F12 = 0xFFC9
+KEY_F13 = 0xFFCA
+KEY_F14 = 0xFFCB
+KEY_F15 = 0xFFCC
+KEY_F16 = 0xFFCD
+KEY_F17 = 0xFFCE
+KEY_F18 = 0xFFCF
+KEY_F19 = 0xFFD0
+KEY_F20 = 0xFFD1
+KEY_F21 = 0xFFD2
+KEY_F22 = 0xFFD3
+KEY_F23 = 0xFFD4
+KEY_F24 = 0xFFD5
+
+# Media keys (#139): X11 keysyms above 0xFFFF, so they need EV_KEY_EXT.
+KEY_MEDIA_PLAY_PAUSE = 0x1008FF14
+KEY_MEDIA_NEXT = 0x1008FF17
+KEY_MEDIA_PREV = 0x1008FF16
+KEY_MEDIA_STOP = 0x1008FF15
+KEY_MEDIA_MUTE = 0x1008FF12
+KEY_MEDIA_VOLUME_DOWN = 0x1008FF11
+KEY_MEDIA_VOLUME_UP = 0x1008FF13
 
 MOD_SHIFT = 0x01
 MOD_CTRL = 0x02
@@ -99,6 +121,10 @@ class InputEvent:
         return InputEvent(type=EV_KEY, keysym=keysym, pressed=pressed, modifiers=modifiers)
 
     @staticmethod
+    def key_ext(keysym: int, pressed: bool, modifiers: int = 0) -> "InputEvent":
+        return InputEvent(type=EV_KEY_EXT, keysym=keysym, pressed=pressed, modifiers=modifiers)
+
+    @staticmethod
     def text_event(text: str) -> "InputEvent":
         return InputEvent(type=EV_TEXT, text=text)
 
@@ -119,6 +145,8 @@ def encode_input(seq: int, event: InputEvent) -> bytes:
         return head + struct.pack("<hh", event.dx, event.dy)
     if t == EV_KEY:
         return head + struct.pack("<HBB", event.keysym, event.pressed & 1, event.modifiers)
+    if t == EV_KEY_EXT:
+        return head + struct.pack("<IBB", event.keysym, event.pressed & 1, event.modifiers)
     if t == EV_TEXT:
         raw = event.text.encode("utf-8")[:_TEXT_MAX]
         return head + struct.pack("<B", len(raw)) + raw
@@ -127,25 +155,41 @@ def encode_input(seq: int, event: InputEvent) -> bytes:
     raise ValueError(f"unknown input type {t}")
 
 
+def _need_body(body: bytes, size: int, name: str) -> None:
+    """Raise ValueError when the body is shorter than the type needs (#139)."""
+    if len(body) < size:
+        raise ValueError(f"short {name} payload")
+
+
 def decode_input(payload: bytes) -> Tuple[int, InputEvent]:
     if len(payload) < _HEADER.size:
         raise ValueError("short input payload")
     seq, t = _HEADER.unpack_from(payload, 0)
     body = payload[_HEADER.size :]
     if t == EV_MOUSE_MOVE:
+        _need_body(body, 4, "mouse_move")
         x, y = struct.unpack("<HH", body[:4])
         return seq, InputEvent(type=t, x=x, y=y)
     if t == EV_MOUSE_BUTTON:
+        _need_body(body, 6, "mouse_button")
         button, pressed, x, y = struct.unpack("<BBHH", body[:6])
         return seq, InputEvent(type=t, button=button, pressed=bool(pressed), x=x, y=y)
     if t == EV_WHEEL:
+        _need_body(body, 4, "wheel")
         dx, dy = struct.unpack("<hh", body[:4])
         return seq, InputEvent(type=t, dx=dx, dy=dy)
     if t == EV_KEY:
+        _need_body(body, 4, "key")
         keysym, pressed, mods = struct.unpack("<HBB", body[:4])
         return seq, InputEvent(type=t, keysym=keysym, pressed=bool(pressed), modifiers=mods)
+    if t == EV_KEY_EXT:
+        _need_body(body, 6, "key_ext")
+        keysym, pressed, mods = struct.unpack("<IBB", body[:6])
+        return seq, InputEvent(type=t, keysym=keysym, pressed=bool(pressed), modifiers=mods)
     if t == EV_TEXT:
+        _need_body(body, 1, "text")
         n = body[0]
+        _need_body(body, 1 + n, "text")
         return seq, InputEvent(type=t, text=body[1 : 1 + n].decode("utf-8", "replace"))
     if t == EV_CLOSE:
         return seq, InputEvent(type=t)

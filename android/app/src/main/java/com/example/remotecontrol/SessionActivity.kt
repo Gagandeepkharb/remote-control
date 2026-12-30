@@ -462,7 +462,7 @@ class SessionActivity : Activity() {
 
     // -- keyboard row (#59) -------------------------------------------------
 
-    /** Build the optional row: Ctrl, Alt, Shift, Win, F1..F12 and Copy info. */
+    /** Build the optional row: Ctrl, Alt, Shift, Win, F1..F24, media keys and Copy info. */
     private fun buildKeyRow() {
         val mods = listOf(
             "Ctrl" to MOD_CTRL,
@@ -479,9 +479,25 @@ class SessionActivity : Activity() {
             keyRow.addView(b)
             modifierButtons.add(b to bit)
         }
-        for (i in 0 until 12) {
+        // F1..F24: one keysym range (KEY_F1 + i) covers all of them (#139).
+        for (i in 0 until 24) {
             val b = makeRowButton("F${i + 1}")
             b.setOnClickListener { sendKeyWithModifiers(KEY_F1 + i) }
+            keyRow.addView(b)
+        }
+        // Media keys (#139): keysyms above 0xFFFF, sent as EV_KEY_EXT.
+        val media = listOf(
+            "Play" to KEY_MEDIA_PLAY_PAUSE,
+            "Prev" to KEY_MEDIA_PREV,
+            "Next" to KEY_MEDIA_NEXT,
+            "Stop" to KEY_MEDIA_STOP,
+            "Mute" to KEY_MEDIA_MUTE,
+            "Vol-" to KEY_MEDIA_VOLUME_DOWN,
+            "Vol+" to KEY_MEDIA_VOLUME_UP,
+        )
+        for ((label, keysym) in media) {
+            val b = makeRowButton(label)
+            b.setOnClickListener { sendMediaKey(keysym) }
             keyRow.addView(b)
         }
         // #56: here and not in the bar below, where it would push the text field off a small phone.
@@ -517,6 +533,17 @@ class SessionActivity : Activity() {
         val mods = activeModifiers
         session.sendKey(keysym, true, mods)
         session.sendKey(keysym, false, mods)
+        if (activeModifiers != 0) {
+            activeModifiers = 0
+            updateModifierButtons()
+        }
+    }
+
+    /** Send one media key as EV_KEY_EXT, then clear the sticky modifiers. */
+    private fun sendMediaKey(keysym: Int) {
+        val mods = activeModifiers
+        session.sendKeyExt(keysym, true, mods)
+        session.sendKeyExt(keysym, false, mods)
         if (activeModifiers != 0) {
             activeModifiers = 0
             updateModifierButtons()

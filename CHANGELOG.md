@@ -4,6 +4,7 @@
 
 ### Added
 
+- **Keyboard row: F13-F24 and media keys (#139):** the phone keyboard row now has F13..F24, plus Play/Pause, Prev, Next, Stop, Mute, Vol- and Vol+. F13..F24 use the existing `KEY` event (keysym `0xFFCA..0xFFD5`). Media keysyms are above `0xFFFF`, so they use a new input event type `KEY_EXT` (7) with a 32-bit keysym. The host maps F13..F24 to `VK_F13..VK_F24` and the media keys to `VK_MEDIA_*` and `VK_VOLUME_*`. New constants and `encodeInputKeyExt` in `Protocol.kt`, `sendKeyExt` in `RemoteSession.kt`, buttons in `SessionActivity.kt`, and tests in `test_inputs.py` and `test_injector.py`.
 - **Chosen monitor per laptop (#136):** the app now saves the monitor it shares with each laptop. After the session starts it selects that monitor again, so the choice comes back on the next connect. `Saved.monitor` and `updateMonitor()` in `Laptops.kt`, `PairingStore.updateMonitor()`, `preferredMonitor` in `RemoteSession.kt`, and a new JVM test in `LaptopListTest.kt`.
 - **Wayland clipboard (#132):** `WaylandClipboard` in `agent/remotecontrol/clipboard.py` uses `wl-copy` and `wl-paste`. The auto backend selects it when `WAYLAND_DISPLAY` is set on Linux, else it keeps `xclip`. A missing `wl-copy` or `wl-paste` is reported like a missing `xclip`. Tests in `test_clipboard.py`.
 - **Windows pairing file protection (#125):** on Windows, `pairing.json` now stores the code as `code_dpapi`, a base64 DPAPI blob (`CryptProtectData`) for the current user, so the file alone does not show the code. The same user reads it again after a restart. Old files with a plain `code` are still read, and the next save writes the protected form. Linux and macOS keep the owner-only plain file. Tests in `test_pairing.py`.
@@ -12,6 +13,7 @@
 
 ### Fixed
 
+- **Input length checks for every event type (#139):** `decode_input` in `inputs.py` now raises `ValueError` for a short body on every event type (MOUSE_MOVE, MOUSE_BUTTON, WHEEL, KEY, KEY_EXT and TEXT), and for TEXT when the declared length is longer than the body. Before, only KEY_EXT had this check; the other types raised `struct.error` or `IndexError`. The host catches `ValueError` and ignores the packet, and an unknown input type is ignored too, so an old host drops a media key event without a crash. New tests in `test_inputs.py` (every type) and `test_e2e.py` (unknown and short input through a real session).
 - Documentation test counts are up to date again: `docs/ROADMAP.md`, `docs/TESTING.md` and the README now report 198 Python tests and 52 JVM tests, and `docs/TESTING.md` lists `test_clipboard.py`, `test_power.py` and `test_smoke.py` (#114).
 
 - **Relay rooms are tied to the pairing key:** every relay control message now carries a proof made with the pairing key. A stranger who knows the room code cannot claim or join the room, and datagrams from unpaired addresses are dropped.
