@@ -4,6 +4,14 @@ Low-latency remote control of a Windows PC from an Android phone over your
 local network or Tailscale.
 
 [![CI](https://github.com/gaurav09x/remote-control/actions/workflows/ci.yml/badge.svg)](https://github.com/gaurav09x/remote-control/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/gaurav09x/remote-control)](https://github.com/gaurav09x/remote-control/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/gaurav09x/remote-control/total)](https://github.com/gaurav09x/remote-control/releases)
+[![Stars](https://img.shields.io/github/stars/gaurav09x/remote-control?style=social)](https://github.com/gaurav09x/remote-control/stargazers)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+[![Discussions](https://img.shields.io/github/discussions/gaurav09x/remote-control)](https://github.com/gaurav09x/remote-control/discussions)
+
+> **Try it now:** [download the APK](https://github.com/gaurav09x/remote-control/releases/latest), run `scripts/setup_windows.ps1` on your Windows laptop, then connect the phone app. Full steps are in [Quick start](#quick-start).
 
 ![Drag a text selection on the Windows desktop from an Android phone](docs/images/demo.gif)
 
@@ -353,7 +361,7 @@ docs/                  architecture, protocol and testing notes
 ## Testing
 
 ```bash
-# Python (198 tests: unit, security and loopback end-to-end)
+# Python (206 tests: unit, security and loopback end-to-end)
 cd agent
 ..\.venv\Scripts\python.exe -m pytest        # Windows
 ../.venv/bin/python -m pytest                # Linux and macOS
@@ -377,8 +385,9 @@ Details and limits: [docs/TESTING.md](docs/TESTING.md).
 ## Security
 
 - The host keeps one pairing token in `%LOCALAPPDATA%\RemoteControl\pairing.json`
-  (owner-only on Linux and macOS). Treat the token like a password. Rotate it
-  with `pairing --rotate` if it leaks.
+  (owner-only on Linux and macOS; on Windows the code is protected with user
+  DPAPI). Treat the token like a password. Rotate it with `pairing --rotate`
+  if it leaks.
 - A host started with `--bind 0.0.0.0` is reachable by every device that can
   route to it. Run it only on networks you trust, or over Tailscale.
 - The Windows setup adds inbound UDP 47800 (host) and UDP 47822 (wake helper)
@@ -423,13 +432,26 @@ Report a security issue privately as described in [SECURITY.md](SECURITY.md).
 - [Protocol](docs/PROTOCOL.md)
 - [Testing](docs/TESTING.md)
 - [Changelog](CHANGELOG.md)
+- [What's new](https://github.com/gaurav09x/remote-control/releases/latest)
 - [Wake-on-LAN plan](docs/WAKE_PLAN.md)
 - [Frequently asked questions](docs/FAQ.md)
 - [Roadmap](docs/ROADMAP.md)
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md). If you want to help, start with the
+[good first issues](https://github.com/gaurav09x/remote-control/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
+Have a question or an idea? [Start a discussion](https://github.com/gaurav09x/remote-control/discussions).
+The [FAQ](docs/FAQ.md) answers common setup questions.
+All participants follow the [Code of Conduct](CODE_OF_CONDUCT.md).
+
+If this project helps you, a star helps others find it.
+
+## Contributors
+
+[![Contributors](https://contrib.rocks/image?repo=gaurav09x/remote-control)](https://github.com/gaurav09x/remote-control/graphs/contributors)
+
+[![Star history chart](https://api.star-history.com/svg?repos=gaurav09x/remote-control&type=Date)](https://star-history.com/#gaurav09x/remote-control&Date)
 
 ## License
 
