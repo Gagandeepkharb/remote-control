@@ -67,6 +67,25 @@ class QrUnitTest {
     }
 
     @Test
+    fun parsesIpv6PairingPayload() {
+        val v6 = "rc1:123456:0011223344556677:[2001:db8::1]:47800:47822:aabbccddeeff"
+        val p = parseQrPairing(v6)
+        assertNotNull(p)
+        assertEquals("2001:db8::1", p!!.host)
+        assertEquals(47800, p.port)
+        assertEquals(47822, p.helperPort)
+        assertEquals("aabbccddeeff", p.mac)
+        // Loopback and full form work too.
+        val loop = parseQrPairing("rc1:123456:0011223344556677:[::1]:47800:0:")
+        assertNotNull(loop)
+        assertEquals("::1", loop!!.host)
+        // A bad IPv6 host or a missing bracket is rejected.
+        assertNull(parseQrPairing("rc1:123456:0011223344556677:[2001:db8:::1]:47800:0:"))
+        assertNull(parseQrPairing("rc1:123456:0011223344556677:[2001:db8::1:47800:0:"))
+        assertNull(parseQrPairing("rc1:123456:0011223344556677:2001:db8::1:47800:0:"))
+    }
+
+    @Test
     fun rejectsBadPairingText() {
         val good = props.getProperty("qr_pairing")
         assertNull(parseQrPairing(""))

@@ -477,7 +477,7 @@ class MainActivity : Activity() {
                                 "Could not reach the laptop. Check that the laptop is on, the wake helper is running, and try again."
                             }
                         }
-                        if (canFallback) Thread { sendWakeOnLan(mac) }.start()
+                        if (canFallback) Thread { sendWakeOnLan(mac, wakeAddress) }.start()
                     }
                 }
             )
@@ -600,14 +600,26 @@ class MainActivity : Activity() {
     }
 
     /** Send 3 magic packets to 255.255.255.255:9 (best effort). */
-    private fun sendWakeOnLan(macHex: String) {
+    private fun sendWakeOnLan(macHex: String, host: String = "") {
         try {
             val data = WakeClient.magicPacket(macHex)
             DatagramSocket().use { s ->
                 s.broadcast = true
-                val target = InetAddress.getByName("255.255.255.255")
-                val pkt = DatagramPacket(data, data.size, target, 9)
-                repeat(3) { s.send(pkt) }
+                // IPv4 LAN broadcast, and the laptop address itself. IPv6 has
+                // no broadcast, so an IPv6 laptop needs the unicast packet.
+                val targets = ArrayList<InetAddress>()
+                targets.add(InetAddress.getByName("255.255.255.255"))
+                if (host.isNotBlank()) {
+                    try {
+                        val addr = InetAddress.getByName(host)
+                        if (addr.hostAddress != "255.255.255.255") targets.add(addr)
+                    } catch (_: Exception) {
+                    }
+                }
+                for (target in targets) {
+                    val pkt = DatagramPacket(data, data.size, target, 9)
+                    repeat(3) { s.send(pkt) }
+                }
             }
         } catch (_: Exception) {
         }
