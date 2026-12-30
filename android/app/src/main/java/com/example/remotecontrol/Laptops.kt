@@ -49,6 +49,9 @@ data class LaptopList(
         return copy(laptops = rest + entry, active = key)
     }
 
+    /** Forget every saved laptop, including the active one. */
+    fun clearAll(): LaptopList = LaptopList()
+
     fun remove(key: String): LaptopList {
         val left = laptops.filter { laptopKey(it) != key }
         val nextActive = if (active == key) left.firstOrNull()?.let { laptopKey(it) } ?: "" else active
