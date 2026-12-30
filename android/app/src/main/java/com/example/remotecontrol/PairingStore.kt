@@ -212,6 +212,8 @@ object PairingStore {
     fun clearAll(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove(KEY_BLOB).remove(KEY_LIST).apply()
+    }
+
     /** Save the last ping and path for a saved laptop (#140). */
     fun updateLastLink(ctx: Context, key: String, pingMs: Double, path: String): LaptopList {
         val list = loadList(ctx).updateLastLink(key, pingMs, path)
