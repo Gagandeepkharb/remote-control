@@ -124,6 +124,27 @@ class LaptopListTest {
         assertEquals("123456", back.laptops.first { it.hostId == a.hostId }.code)
         // An unknown key changes nothing.
         assertEquals(next, next.updateCode("nope", "999999"))
+    }
+
+    @Test
+    fun updateMonitorStoresIndexPerLaptop() {
+        val a = pc("A", "aaaaaaaaaaaaaaaa")
+        val b = pc("B", "bbbbbbbbbbbbbbbb", "10.0.0.5")
+        val list = LaptopList().upsert(a).upsert(b)
+        val next = list.updateMonitor(laptopKey(b), 1)
+        assertEquals(1, next.laptops.first { it.hostId == b.hostId }.monitor)
+        assertEquals(0, next.laptops.first { it.hostId == a.hostId }.monitor)
+        // The monitor survives the JSON round trip.
+        val back = LaptopList.fromJson(next.toJson())!!
+        assertEquals(1, back.laptops.first { it.hostId == b.hostId }.monitor)
+        assertEquals(0, back.laptops.first { it.hostId == a.hostId }.monitor)
+        // A bad index or an unknown key changes nothing.
+        assertEquals(next, next.updateMonitor(laptopKey(b), -1))
+        assertEquals(next, next.updateMonitor(laptopKey(b), 256))
+        assertEquals(next, next.updateMonitor("nope", 2))
+        // An out-of-range index in the file falls back to the main monitor.
+        val odd = next.toJson().replace("\"monitor\":1", "\"monitor\":-4")
+        assertEquals(0, LaptopList.fromJson(odd)!!.laptops.first { it.hostId == b.hostId }.monitor)
         // A laptop saved without a host id is matched by host and port.
         val plain = Saved(host = "192.168.1.30", port = 47800, code = "old", hostId = "")
         val keyed = LaptopList().upsert(plain).updateCode(laptopKey(plain), "new")

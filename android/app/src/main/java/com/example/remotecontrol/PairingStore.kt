@@ -93,6 +93,7 @@ object PairingStore {
             // org.json refuses NaN, so a missing ping is left out.
             if (!saved.lastPingMs.isNaN()) put("lastPingMs", saved.lastPingMs)
             put("lastPath", saved.lastPath)
+            put("monitor", saved.monitor)
         }.toString()
 
     private fun savedFromJson(plain: String): Saved? {
@@ -114,6 +115,7 @@ object PairingStore {
                 room = p.optString("room", ""),
                 lastPingMs = p.optDouble("lastPingMs", Double.NaN),
                 lastPath = p.optString("lastPath", ""),
+                monitor = p.optInt("monitor", 0).coerceIn(0, 255),
             )
         } catch (_: Exception) {
             null
@@ -217,6 +219,13 @@ object PairingStore {
     /** Save the last ping and path for a saved laptop (#140). */
     fun updateLastLink(ctx: Context, key: String, pingMs: Double, path: String): LaptopList {
         val list = loadList(ctx).updateLastLink(key, pingMs, path)
+        saveList(ctx, list)
+        return list
+    }
+
+    /** Save the chosen monitor index for a saved laptop (#136). */
+    fun updateMonitor(ctx: Context, key: String, index: Int): LaptopList {
+        val list = loadList(ctx).updateMonitor(key, index)
         saveList(ctx, list)
         return list
     }
