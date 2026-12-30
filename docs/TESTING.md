@@ -98,7 +98,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 | `test_security.py` | 4 | 128-bit base32 pairing token, PBKDF2 >= 600k rounds and token sensitivity, host strong token by default, failed-pairing IP lockout |
 
-| `test_pairing.py` | 8 | Saved pairing create/reuse/rotate, corrupt file, host survives client close and applies rotation, explicit code ignores the file, saved `helper_port` kept on rotate |
+| `test_pairing.py` | 12 | Saved pairing create/reuse/rotate, corrupt file, host survives client close and applies rotation, explicit code ignores the file, saved `helper_port` kept on rotate, DPAPI format with a fake protector, old plain file still reads, bad blob rejected, real Windows DPAPI roundtrip (#125) |
 
 | `test_features_060.py` | 8 | Encoder auto selection and fallback, quality preset changes fps and bitrate, instance lock, keep-awake, LAN beacon |
 
@@ -117,11 +117,11 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 | `test_update_check.py` | 9 | Auto-update check (#54): version parse with `v` prefix, numeric compare (`0.10.0` > `0.9.0`), equal/older, pre-release and bad text ignored, one-line message, checker reports a newer release, quiet on network error or same version, fetch failure returns None |
 | `test_tray.py` | 4 | Host tray state mapping (#57): state names (stopped / running / connected / paused), state to icon mapping, tooltips, and pause/resume on the host object with the `paused` stat |
 | `test_private_mode.py` | 8 | Private mode (#51): `T_PRIVATE` payload roundtrip, on/off state with fake screen blanker and muter, stop button leaves private mode, close restores screen and mute, host turns private mode on from the phone and off on disconnect |
-| `test_clipboard.py` | 8 | Clipboard text limits, UTF-8-safe truncation, data round-trip and bad payloads, unavailable-clipboard reporting, host set/get and truncation |
+| `test_clipboard.py` | 12 | Clipboard text limits, UTF-8-safe truncation, data round-trip and bad payloads, unavailable-clipboard reporting, host set/get and truncation, Wayland backend (`wl-copy` / `wl-paste`) selection, missing tools and calls (#132) |
 | `test_power.py` | 5 | Power action payload round-trip, unsupported-system handling, Windows action failure reporting, phone command reaching the host and host failure status |
 | `test_smoke.py` | 1 | Host CLI streams frames to a loopback client (smoke test) |
 
-Total: 198 tests. One test skips on Windows (the non-Windows injector guard).
+Total: 206 tests. One test skips on Windows (the non-Windows injector guard).
 
 
 ### End-to-end tests over real loopback UDP
@@ -142,7 +142,7 @@ Total: 198 tests. One test skips on Windows (the non-Windows injector guard).
 
 
 
-`android/app/src/test/java/.../ProtocolVectorsTest.kt` (23 tests) against vectors produced by the Python code, `AdaptiveBitrateTest.kt` (5 tests) for the adaptive bitrate step logic, plus `WakeUnitTest.kt` (6 tests) for the beacon parser, MAC check and Wake-on-LAN magic packet (102 bytes: 6 x 0xFF + MAC repeated 16 times), plus `QrUnitTest.kt` (4 tests) for the QR pairing text parser and the pure-Kotlin QR decoder against Python-generated matrices, plus `InputResendTest.kt` (2 tests) for the input resend delay (#48), plus `LinkStatsTest.kt` (8 tests) for the connection report jitter and score (#49) and the text of the diagnostics block (#56), plus `LaptopListTest.kt` (4 tests) for the saved laptop list (#24): add/replace by host id, select, rename, delete, JSON roundtrip and old single-laptop migration. Total 52 JVM tests.
+`android/app/src/test/java/.../ProtocolVectorsTest.kt` (23 tests) against vectors produced by the Python code, `AdaptiveBitrateTest.kt` (5 tests) for the adaptive bitrate step logic, plus `WakeUnitTest.kt` (6 tests) for the beacon parser, MAC check and Wake-on-LAN magic packet (102 bytes: 6 x 0xFF + MAC repeated 16 times), plus `QrUnitTest.kt` (4 tests) for the QR pairing text parser and the pure-Kotlin QR decoder against Python-generated matrices, plus `InputResendTest.kt` (2 tests) for the input resend delay (#48), plus `LinkStatsTest.kt` (9 tests) for the connection report jitter and score (#49), the text of the diagnostics block (#56) and the last ping and path line on the main screen (#140), plus `LaptopListTest.kt` (5 tests) for the saved laptop list (#24): add/replace by host id, select, rename, delete, JSON roundtrip and old single-laptop migration, and the saved last ping and path (#140), plus `QualityIndexTest.kt` (2 tests) for the remembered quality preset bounds (#118). Total 56 JVM tests.
 
 
 - PBKDF2 master key, HKDF direction keys (exact hex match)
