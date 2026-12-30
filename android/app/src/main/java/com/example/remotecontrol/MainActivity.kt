@@ -176,6 +176,7 @@ class MainActivity : Activity() {
                 .setItems(labels) { _, which ->
                     if (which == list.size) { confirmForgetAll(list.size); return@setItems }
                     val picked = list[which]
+            if (laptopKey(picked) != currentKey) PairingStore.resetQualityIndex(this@MainActivity)
                     fillFromSaved(picked)
                     currentKey = laptopKey(picked)
                     laptops = laptops.select(currentKey)

@@ -376,7 +376,9 @@ class SessionActivity : Activity() {
         qualityButton = findViewById(R.id.qualityButton)
         qualityButton?.setOnClickListener {
             qualityIndex = (qualityIndex + 1) % QUALITY_NAMES.size
-            updateQualityLabel()
+            PairingStore.saveQualityIndex(this, qualityIndex)
+            qualityIndex = PairingStore.loadQualityIndex(this, QUALITY_NAMES.size)
+        updateQualityLabel()
             if (connected) session.setManualQuality(qualityIndex)
         }
         updateQualityLabel()
