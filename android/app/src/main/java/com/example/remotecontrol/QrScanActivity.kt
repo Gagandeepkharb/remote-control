@@ -54,7 +54,6 @@ class QrScanActivity : Activity(), SurfaceHolder.Callback {
         previewView = SurfaceView(this).apply { contentDescription = "Camera preview for scanning the pairing QR code" }
         statusText = TextView(this).apply {
             text = "Point the phone at the QR code on the laptop screen."
-            contentDescription = "Point the phone camera at the QR code on the laptop screen"
             setTextColor(Color.WHITE)
             setBackgroundColor(0xB3000000.toInt())
             textSize = 15f

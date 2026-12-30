@@ -164,8 +164,7 @@
             android:paddingLeft="8dp"
             android:paddingRight="8dp"
             android:text="Priv:off"
-            android:textSize="12sp"
-            android:contentDescription="Toggle private mode" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/enterButton"
@@ -237,8 +236,7 @@
             android:paddingRight="4dp"
             android:text="100%"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
-            android:contentDescription="Zoom level" />
+            android:textSize="12sp" />
 
         <Button
             android:id="@+id/zoomInButton"
@@ -262,8 +260,7 @@
             android:paddingLeft="8dp"
             android:paddingRight="8dp"
                             android:text="Q:High"
-                android:textSize="12sp"
-                            android:contentDescription="Cycle video quality preset" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
