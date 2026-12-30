@@ -324,6 +324,16 @@ Direct path first, relay fallback:
   prints `path=...`; the Android stats overlay shows `path direct` or
   `path relay`.
 
+## IPv6 (#126)
+
+All agent sockets are dual-stack: one UDP socket takes IPv4 and IPv6.
+Packets do not change. The relay JSON address fields (`host`, `client`)
+carry a plain IPv6 address string (no brackets) when the peer uses IPv6.
+The QR pairing payload (see `agent/remotecontrol/qr.py`) puts an IPv6
+host in brackets: `rc1:<code>:<host_id>:[2001:db8::1]:<port>:<helper_port>:<mac>`.
+IPv4 and host name hosts stay as before. The LAN beacon stays on IPv4
+broadcast (`255.255.255.255`), because IPv6 has no broadcast.
+
 ## LAN beacon (UDP 47821)
 
 The host broadcasts a plaintext beacon on the LAN every 2 seconds so the app

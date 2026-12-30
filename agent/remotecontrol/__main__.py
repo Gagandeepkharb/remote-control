@@ -32,7 +32,8 @@ from .pairing import (
     set_helper_port,
     sync_pairing,
 )
-from .qr import lan_ipv4, pairing_payload, render_qr
+from .net import format_hostport, is_ipv6
+from .qr import lan_ipv4, lan_ipv6, pairing_payload, render_qr
 from .relay import RelayServer
 from .stats import SampleSet
 
@@ -71,10 +72,17 @@ def _set_keep_awake(enable: bool) -> bool:
 
 
 def _parse_hostport(value: str):
-    """Parse 'host:port' into (host, port). Raises ValueError on bad input."""
-    host, sep, port_text = value.rpartition(":")
-    if not sep or not host:
-        raise ValueError("expected HOST:PORT")
+    """Parse 'host:port' or '[IPv6]:port' into (host, port). Raises ValueError."""
+    text = value.strip()
+    if text.startswith("["):
+        host, sep, rest = text[1:].partition("]")
+        if not sep or not host or not rest.startswith(":"):
+            raise ValueError("expected [IPv6]:PORT")
+        port_text = rest[1:]
+    else:
+        host, sep, port_text = text.rpartition(":")
+        if not sep or not host:
+            raise ValueError("expected HOST:PORT")
     port = int(port_text)
     if not 1 <= port <= 65535:
         raise ValueError("port must be 1..65535")
@@ -95,7 +103,7 @@ def _show_pairing_qr(info: dict, address: str, port: int) -> None:
     except ValueError as exc:
         print(f"[qr] cannot make the QR code: {exc}", flush=True)
         return
-    print(f"[qr] scan with the phone app: {address}:{port}", flush=True)
+    print(f"[qr] scan with the phone app: {format_hostport(address, port)}", flush=True)
     print(render_qr(text), flush=True)
 
 
@@ -104,6 +112,8 @@ def _qr_bind(bind: str) -> str:
     reachable from the phone, so listen on all interfaces instead."""
     if bind in ("", "0.0.0.0") or bind.startswith("127."):
         return "0.0.0.0"
+    if bind in ("::", "::1"):
+        return "::"
     return bind
 
 
@@ -112,6 +122,8 @@ def _qr_address(bind: str) -> str:
     on all interfaces, else the specific bind address."""
     if bind in ("", "0.0.0.0"):
         return lan_ipv4()
+    if bind == "::":
+        return lan_ipv6() or lan_ipv4()
     return bind
 
 
@@ -211,7 +223,7 @@ def cmd_host(args) -> int:
 
     if getattr(args, "qr", False):
         if bind != args.bind:
-            print("[host] --qr binds 0.0.0.0 so the phone can reach this laptop", flush=True)
+            print("[host] --qr binds all interfaces so the phone can reach this laptop", flush=True)
         _show_pairing_qr(info, _qr_address(bind), host.address[1])
     if pairing_path is not None:
         print(f"[host] saved pairing: {pairing_path}", flush=True)
