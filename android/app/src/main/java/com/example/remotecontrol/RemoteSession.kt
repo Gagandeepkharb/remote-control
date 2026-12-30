@@ -163,6 +163,11 @@ class RemoteSession(
     private var pendingRotateCode = false
     @Volatile
     private var pendingPower: Int? = null
+    // Chosen monitor to select after the handshake (#136). 0 = keep the host
+    // monitor, so the phone does not send a select packet for the main one.
+    @Volatile
+    var preferredMonitor: Int = 0
+
     // Monitors (#64): set by the UI thread, sent by the input thread.
     @Volatile
     private var pendingMonitorsList = false
@@ -433,6 +438,15 @@ class RemoteSession(
             lastInputNs = System.nanoTime()
             idle = false
             listener.onConnected(screenWidth, screenHeight, screenFps, handshakeMs)
+            // #136: select the monitor saved for this laptop. The reply comes
+            // to onMonitors() with the new size.
+            val wantMonitor = preferredMonitor
+            if (wantMonitor > 0) {
+                try {
+                    sendRaw(c2h.seal(T_MONITORS, packMonitorSelect(wantMonitor)))
+                } catch (_: Exception) {
+                }
+            }
             inputThread = Thread({ inputLoop() }, "rc-input").also { it.start() }
 
             val buf = ByteArray(65535)

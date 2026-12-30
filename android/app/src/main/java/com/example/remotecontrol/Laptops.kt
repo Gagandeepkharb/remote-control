@@ -22,6 +22,8 @@ data class Saved(
     // Last session numbers for the main screen (#140). NaN = no ping yet.
     val lastPingMs: Double = Double.NaN,
     val lastPath: String = "",
+    // Chosen laptop monitor (#136). 0 = the main monitor.
+    val monitor: Int = 0,
 )
 
 /** Stable key for a laptop: the host id when known, else host and port. */
@@ -79,6 +81,12 @@ data class LaptopList(
             })
         else this
 
+    /** Save the chosen monitor index of a saved laptop (#136). Unknown keys change nothing. */
+    fun updateMonitor(key: String, index: Int): LaptopList =
+        if (index in 0..255 && laptops.any { laptopKey(it) == key })
+            copy(laptops = laptops.map { if (laptopKey(it) == key) it.copy(monitor = index) else it })
+        else this
+
     fun toJson(): String {
         val arr = JSONArray()
         for (s in laptops) {
@@ -98,6 +106,7 @@ data class LaptopList(
                     // org.json refuses NaN, so a missing ping is left out.
                     if (!s.lastPingMs.isNaN()) put("lastPingMs", s.lastPingMs)
                     put("lastPath", s.lastPath)
+                    put("monitor", s.monitor)
                 }
             )
         }
@@ -137,6 +146,7 @@ data class LaptopList(
                             room = p.optString("room", ""),
                             lastPingMs = p.optDouble("lastPingMs", Double.NaN),
                             lastPath = p.optString("lastPath", ""),
+                            monitor = p.optInt("monitor", 0).coerceIn(0, 255),
                         )
                     )
                 }

@@ -82,6 +82,8 @@ See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and
 
 ## Quick start
 
+On Windows, follow the steps below. For a Linux (X11) host, see [docs/LINUX.md](docs/LINUX.md).
+
 ### 1. Set up the laptop
 
 Extract the repository, then run the setup script once:
