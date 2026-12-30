@@ -155,30 +155,41 @@ def encode_input(seq: int, event: InputEvent) -> bytes:
     raise ValueError(f"unknown input type {t}")
 
 
+def _need_body(body: bytes, size: int, name: str) -> None:
+    """Raise ValueError when the body is shorter than the type needs (#139)."""
+    if len(body) < size:
+        raise ValueError(f"short {name} payload")
+
+
 def decode_input(payload: bytes) -> Tuple[int, InputEvent]:
     if len(payload) < _HEADER.size:
         raise ValueError("short input payload")
     seq, t = _HEADER.unpack_from(payload, 0)
     body = payload[_HEADER.size :]
     if t == EV_MOUSE_MOVE:
+        _need_body(body, 4, "mouse_move")
         x, y = struct.unpack("<HH", body[:4])
         return seq, InputEvent(type=t, x=x, y=y)
     if t == EV_MOUSE_BUTTON:
+        _need_body(body, 6, "mouse_button")
         button, pressed, x, y = struct.unpack("<BBHH", body[:6])
         return seq, InputEvent(type=t, button=button, pressed=bool(pressed), x=x, y=y)
     if t == EV_WHEEL:
+        _need_body(body, 4, "wheel")
         dx, dy = struct.unpack("<hh", body[:4])
         return seq, InputEvent(type=t, dx=dx, dy=dy)
     if t == EV_KEY:
+        _need_body(body, 4, "key")
         keysym, pressed, mods = struct.unpack("<HBB", body[:4])
         return seq, InputEvent(type=t, keysym=keysym, pressed=bool(pressed), modifiers=mods)
     if t == EV_KEY_EXT:
-        if len(body) < 6:
-            raise ValueError("short key_ext payload")
+        _need_body(body, 6, "key_ext")
         keysym, pressed, mods = struct.unpack("<IBB", body[:6])
         return seq, InputEvent(type=t, keysym=keysym, pressed=bool(pressed), modifiers=mods)
     if t == EV_TEXT:
+        _need_body(body, 1, "text")
         n = body[0]
+        _need_body(body, 1 + n, "text")
         return seq, InputEvent(type=t, text=body[1 : 1 + n].decode("utf-8", "replace"))
     if t == EV_CLOSE:
         return seq, InputEvent(type=t)

@@ -362,7 +362,7 @@ docs/                  architecture, protocol and testing notes
 ## Testing
 
 ```bash
-# Python (213 tests: unit, security and loopback end-to-end)
+# Python (221 tests: unit, security and loopback end-to-end)
 cd agent
 ..\.venv\Scripts\python.exe -m pytest        # Windows
 ../.venv/bin/python -m pytest                # Linux and macOS

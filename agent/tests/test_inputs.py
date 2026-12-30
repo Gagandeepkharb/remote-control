@@ -6,6 +6,7 @@ import pytest
 from remotecontrol.inputs import (
     EV_CLOSE,
     EV_KEY,
+    EV_KEY_EXT,
     EV_MOUSE_BUTTON,
     EV_MOUSE_MOVE,
     EV_TEXT,
@@ -69,9 +70,34 @@ def test_media_keys_use_key_ext():
     assert decoded.modifiers == MOD_CTRL
 
 
-def test_short_key_ext_payload_rejected():
+@pytest.mark.parametrize(
+    "payload",
+    [
+        b"\x01\x00\x00\x00\x01\x00\x00",  # MOUSE_MOVE needs 4 body bytes
+        b"\x01\x00\x00\x00\x02\x00\x00\x00",  # MOUSE_BUTTON needs 6
+        b"\x01\x00\x00\x00\x03\x00\x00",  # WHEEL needs 4
+        b"\x01\x00\x00\x00\x04\x00\x00",  # KEY needs 4
+        b"\x01\x00\x00\x00\x07\x00",  # KEY_EXT needs 6 (#139)
+        b"\x01\x00\x00\x00\x05",  # TEXT needs the length byte
+    ],
+)
+def test_short_body_rejected_as_value_error(payload):
+    # The host catches ValueError; every short body must raise it, not
+    # struct.error or IndexError.
     with pytest.raises(ValueError):
-        decode_input(b"\x01\x00\x00\x00\x07\x00")
+        decode_input(payload)
+
+
+def test_text_longer_than_declared_length_rejected():
+    # Declared length 5, but only 2 bytes of text follow.
+    with pytest.raises(ValueError):
+        decode_input(b"\x01\x00\x00\x00\x05\x05hi")
+
+
+def test_text_truncated_to_declared_length():
+    seq, decoded = decode_input(b"\x01\x00\x00\x00\x05\x02hiXX")
+    assert seq == 1
+    assert decoded.text == "hi"
 
 
 def test_text_truncates_to_64_bytes():

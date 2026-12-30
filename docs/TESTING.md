@@ -84,7 +84,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 | `test_protocol.py` | 12 | Header pack/unpack, AEAD roundtrip, tamper rejection (payload and header), wrong code rejected, direction keys differ, replay rejected, replay window, bad version, fragment/reassembly (in order, reversed), missing fragment not delivered and cleaned up when a newer frame completes, duplicate fragments, pending limit |
 
-| `test_inputs.py` | 22 | Roundtrip for every event type, F13..F24 on KEY, media keys on KEY_EXT, text truncation at 64 bytes, unknown type, short payload (KEY_EXT too), dedupe in order/duplicates/reorder/old (#139) |
+| `test_inputs.py` | 29 | Roundtrip for every event type, F13..F24 on KEY, media keys on KEY_EXT, text truncation at 64 bytes, unknown type, short body for each event type raises ValueError, text length check, dedupe in order/duplicates/reorder/old (#139) |
 
 | `test_encoder_capture.py` | 7 | Synthetic frame shape and change, encoder/decoder roundtrip, first frame is IDR, later frames not IDR, decoded image quality (mean abs error < 30), forced keyframe, IDR detection |
 
@@ -94,7 +94,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 | `test_relay.py` | 7 | Register/join address exchange, forwarding both directions, unknown room error |
 
-| `test_e2e.py` | 6 | Handshake + 2 s stream latency budget, input injection and cursor echo, wrong code rejected, loss recovery via dropping proxy, reconnect with a new session without closing the old one cleanly, clean close stops the host |
+| `test_e2e.py` | 7 | Handshake + 2 s stream latency budget, input injection and cursor echo, unknown and short input ignored (#139), wrong code rejected, loss recovery via dropping proxy, reconnect with a new session without closing the old one cleanly, clean close stops the host |
 
 | `test_security.py` | 4 | 128-bit base32 pairing token, PBKDF2 >= 600k rounds and token sensitivity, host strong token by default, failed-pairing IP lockout |
 
@@ -121,7 +121,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 | `test_power.py` | 5 | Power action payload round-trip, unsupported-system handling, Windows action failure reporting, phone command reaching the host and host failure status |
 | `test_smoke.py` | 1 | Host CLI streams frames to a loopback client (smoke test) |
 
-Total: 213 tests. One test skips on Windows (the non-Windows injector guard).
+Total: 221 tests. One test skips on Windows (the non-Windows injector guard).
 
 
 ### End-to-end tests over real loopback UDP
