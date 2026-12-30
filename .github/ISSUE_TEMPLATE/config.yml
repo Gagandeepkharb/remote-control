@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/gaurav09x/remote-control/discussions
+    about: Ask a question or share an idea in Discussions.
+  - name: Report a security problem
+    url: https://github.com/gaurav09x/remote-control/security/advisories/new
+    about: Report a security problem in private, not in a public issue.
