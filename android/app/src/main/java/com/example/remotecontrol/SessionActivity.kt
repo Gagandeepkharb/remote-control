@@ -371,7 +371,7 @@ class SessionActivity : Activity() {
             qualityIndex = (qualityIndex + 1) % QUALITY_NAMES.size
             PairingStore.saveQualityIndex(this, qualityIndex)
             qualityIndex = PairingStore.loadQualityIndex(this, QUALITY_NAMES.size)
-            updateQualityLabel()
+        updateQualityLabel()
             if (connected) session.setManualQuality(qualityIndex)
         }
         updateQualityLabel()
