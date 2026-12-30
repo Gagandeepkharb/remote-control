@@ -90,6 +90,9 @@ object PairingStore {
             put("lanFallback", saved.lanFallback)
             put("relay", saved.relay)
             put("room", saved.room)
+            // org.json refuses NaN, so a missing ping is left out.
+            if (!saved.lastPingMs.isNaN()) put("lastPingMs", saved.lastPingMs)
+            put("lastPath", saved.lastPath)
         }.toString()
 
     private fun savedFromJson(plain: String): Saved? {
@@ -109,6 +112,8 @@ object PairingStore {
                 lanFallback = p.optBoolean("lanFallback", false),
                 relay = p.optString("relay", ""),
                 room = p.optString("room", ""),
+                lastPingMs = p.optDouble("lastPingMs", Double.NaN),
+                lastPath = p.optString("lastPath", ""),
             )
         } catch (_: Exception) {
             null
@@ -207,6 +212,11 @@ object PairingStore {
     fun clearAll(ctx: Context) {
         ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
             .remove(KEY_BLOB).remove(KEY_LIST).apply()
+    /** Save the last ping and path for a saved laptop (#140). */
+    fun updateLastLink(ctx: Context, key: String, pingMs: Double, path: String): LaptopList {
+        val list = loadList(ctx).updateLastLink(key, pingMs, path)
+        saveList(ctx, list)
+        return list
     }
 
     /** Old single-laptop API: save the active laptop. */
